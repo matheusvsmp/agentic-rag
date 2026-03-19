@@ -1,0 +1,10 @@
+langchain
+langchain-community
+langchain-ollama
+langgraph
+qdrant-client
+sentence-transformers
+cohere
+python-dotenv
+pypdf
+fastapi
