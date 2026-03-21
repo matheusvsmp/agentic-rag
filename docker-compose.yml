@@ -1,0 +1,54 @@
+version: "3.9"
+
+services:
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: qdrant_db
+    
+    # Portas expostas
+    ports:
+      # API REST (para operações: search, upsert, etc)
+      - "${QDRANT_PORT}:6333"
+      
+      # UI Web Dashboard (visualizar collections, chunks, etc)
+      - "6334:6334"
+    
+    # Volumes para persistência de dados
+    volumes:
+      # Dados do Qdrant (collections, vectors)
+      - qdrant_storage:/qdrant/storage
+      
+      # Snapshots e backups
+      - qdrant_snapshots:/qdrant/snapshots
+    
+    # Variáveis de ambiente
+    environment:
+      # Desabilitar autenticação para desenvolvimento local
+      QDRANT_READ_ONLY_API: "false"
+      
+      # Ativar logging
+      RUST_LOG: "info"
+    
+    # Healthcheck
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:6333/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    
+    # Restart policy
+    restart: unless-stopped
+
+# Volumes nomeados (persistem entre restarts)
+volumes:
+  qdrant_storage:
+    driver: local
+  qdrant_snapshots:
+    driver: local
+
+# Redes
+networks:
+  default:
+    name: rag_network
+    driver: bridge
